@@ -26,3 +26,9 @@ def test_extra(client):
         ).status_code
         == 422
     )
+
+
+def test_conflict(client):
+    row = {"id": "a", "vector": [1, 0]}
+    assert client.post("/collections/x/vectors", json=[row, row]).status_code == 409
+    assert client.get("/collections/x/stats").json()["count"] == 0
