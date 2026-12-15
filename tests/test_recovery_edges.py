@@ -63,3 +63,14 @@ def test_stale_graph(tmp_path, index):
     db.call("x", "compact")
     db.call("x", "put", [{"id": "b", "vector": [9]}])
     assert Engine(tmp_path).call("x", "search", [9], 1)[0]["id"] == "b"
+
+
+def test_empty_checkpoint(tmp_path):
+    db = Engine(tmp_path)
+    db.create("x", 1)
+    db.call("x", "put", [{"id": "a", "vector": [1]}])
+    db.call("x", "delete", "a")
+    db.call("x", "compact")
+    fresh = Engine(tmp_path)
+    assert fresh.call("x", "search", [1]) == []
+    assert fresh.call("x", "stats")["sequence"] == 2
