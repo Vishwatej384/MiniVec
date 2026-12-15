@@ -17,3 +17,12 @@ def client(tmp_path):
 def test_names(client, name):
     assert client.post("/collections", json={"name": name, "dim": 2}).status_code == 422
     assert client.get("/collections").json() == ["x"]
+
+
+def test_extra(client):
+    assert (
+        client.post(
+            "/collections/x/search", json={"vector": [1, 0], "efort": 2}
+        ).status_code
+        == 422
+    )
