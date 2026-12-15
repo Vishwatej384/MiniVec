@@ -8,7 +8,7 @@ class Model(BaseModel):
 
 
 class Create(Model):
-    name: str
+    name: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,64}$")
     dim: int = Field(ge=1, le=65536)
     metric: Literal["dot", "cosine", "l2"] = "cosine"
     index: Literal["flat", "ivf", "hnsw"] = "flat"
