@@ -28,3 +28,20 @@ def test_sequence_gap(tmp_path):
     wal.append(tmp_path / "x" / "wal", {"seq": 2, "put": [], "delete": []})
     with pytest.raises(Corruption, match="gap"):
         Engine(tmp_path)
+
+
+def test_disk_error(tmp_path, monkeypatch):
+    db = Engine(tmp_path)
+    db.create("x", 1)
+
+    def fail(*args):
+        raise OSError("disk full")
+
+    row = {"id": "a", "vector": [1]}
+    with monkeypatch.context() as patch:
+        patch.setattr(wal, "append", fail)
+        with pytest.raises(OSError, match="disk full"):
+            db.call("x", "put", [row])
+    with pytest.raises(OSError, match="restart"):
+        db.call("x", "put", [row])
+    assert Engine(tmp_path).call("x", "stats")["count"] == 0
