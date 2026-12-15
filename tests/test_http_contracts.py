@@ -44,3 +44,13 @@ def test_limits(client, params):
         ).status_code
         == 422
     )
+
+
+@pytest.mark.parametrize(
+    ("method", "suffix"),
+    [("get", "/stats"), ("delete", ""), ("post", "/compact"), ("get", "/vectors/id")],
+)
+def test_missing(client, method, suffix):
+    response = client.request(method, "/collections/unknown" + suffix)
+    assert response.status_code == 404
+    assert "unknown" in response.json()["detail"]
