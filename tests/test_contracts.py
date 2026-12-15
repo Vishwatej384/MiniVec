@@ -59,3 +59,12 @@ def test_isolation(db, tmp_path):
         db.call(name, "put", [{"id": "same", "vector": [1, 2]}])
     db.call("x", "delete", "same")
     assert db.call("other", "get", "same")["vector"] == [1, 2]
+
+
+def test_nested_copy(db, tmp_path):
+    tags = ["blue"]
+    db.call("x", "put", [{"id": "a", "vector": [1, 0], "metadata": {"tags": tags}}])
+    tags.clear()
+    hit = db.call("x", "search", [1, 0])[0]
+    hit["metadata"]["tags"].append("red")
+    assert db.call("x", "get", "a")["metadata"]["tags"] == ["blue"]
