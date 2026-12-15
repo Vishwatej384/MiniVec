@@ -74,3 +74,13 @@ def test_empty_checkpoint(tmp_path):
     fresh = Engine(tmp_path)
     assert fresh.call("x", "search", [1]) == []
     assert fresh.call("x", "stats")["sequence"] == 2
+
+
+def test_unicode(tmp_path):
+    db = Engine(tmp_path)
+    db.create("x", 1)
+    row = {"id": "a", "vector": [1], "metadata": {"title": "తెలుగు\n日本語"}}
+    db.call("x", "put", [row])
+    assert Engine(tmp_path).call("x", "get", "a") == row
+    db.call("x", "compact")
+    assert Engine(tmp_path).call("x", "get", "a") == row
