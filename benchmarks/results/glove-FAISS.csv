@@ -1,0 +1,2 @@
+dataset,index,n,queries,effort,recall10,qps,p50_ms,p95_ms,build_s,peak_rss_MiB
+glove,FAISS,100000,200,0,1.0,362.29,2.5311,3.8324,0.055,184.6

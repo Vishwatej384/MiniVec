@@ -1,0 +1,4 @@
+dataset,index,n,queries,effort,recall10,qps,p50_ms,p95_ms,build_s,peak_rss_MiB
+sift,hnswlib,100000,200,16,0.819,9701.42,0.0611,0.3038,9.064,190.5
+sift,hnswlib,100000,200,48,0.956,11240.45,0.0794,0.1683,9.064,190.5
+sift,hnswlib,100000,200,128,0.989,5863.76,0.1605,0.2779,9.064,190.5

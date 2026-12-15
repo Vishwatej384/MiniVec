@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniVec · Search lab</title>
+<style>
+body{background:#f3f6fa;color:#142e45;font:16px system-ui;margin:5vh auto;padding:0 4vw;max-width:900px}
+header{color:#087563;letter-spacing:.18em;font-size:13px;font-weight:750}h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.045em;margin:.3em 0}
+section{background:white;border:1px solid #dce4ef;padding:20px;border-radius:16px}select,button{padding:10px;font:inherit;background:white;border:1px solid #b8c8d6;color:inherit;border-radius:6px;margin:4px}svg{width:100%;background:#f7fafc;margin:16px 0}strong{color:#087563}p{line-height:1.55}small{color:#425c75}#info{display:flex;gap:25px;flex-wrap:wrap}
+</style><header>MINIVEC &nbsp; / &nbsp; SEARCH LAB</header><h1>Which points get examined?</h1>
+<p>Explore six recorded queries on the same 180 points. The five closest points under squared Euclidean distance are the reference answers.</p>
+<section><label>Query <select id="q"></select></label><label>Index <select id="m"><option>Flat</option><option>IVF · 1 list</option><option>IVF · 3 lists</option><option>HNSW · ef 5</option><option>HNSW · ef 24</option></select></label>
+<div id="plot"></div><div id="info"></div><p id="caption"></p><small>Orange cross = query · green = returned · blue = examined · grey = skipped · red ring = missed answer</small></section>
+<p>Switch from IVF with one list to three lists. Does recall improve enough to justify the extra comparisons? Try the same comparison with the two graph settings.</p>
+<script>
+const [x,queries,centers]=/*DATA*/;
+const el=id=>document.getElementById(id);
+queries.forEach((_,i)=>el("q").add(new Option(i+1,i)));el("m").selectedIndex=1;
+function render(){
+const [q,truth,runs]=queries[el("q").selectedIndex],m=el("m").selectedIndex,[hits,seen,steps]=runs[m],miss=truth.filter(i=>!hits.includes(i));
+let shapes=steps.slice(1).map(([i,l],j)=>'<path stroke="#ad92db" opacity=".55" fill="none" d="M'+x[steps[j][0]]+' L'+x[i]+'"/>').join('');
+x.forEach(([a,b],i)=>shapes+='<circle cx="'+a+'" cy="'+b+'" r="'+(hits.includes(i)?6:3.6)+'" fill="'+(hits.includes(i)?'#00846b':seen.includes(i)?'#4981dc':'#cdd8e4')+'" stroke="'+(miss.includes(i)?'#d32837':'white')+'" stroke-width="'+(miss.includes(i)?3:1)+'"><title>Row '+i+'</title></circle>');
+if(m===1||m===2)centers.forEach(([a,b])=>shapes+='<rect x="'+(a-4)+'" y="'+(b-4)+'" width="8" height="8" fill="#132e46"/>');
+el('plot').innerHTML='<svg viewBox="0 0 720 400" role="img" aria-label="Candidate set and nearest neighbors">'+shapes+'<path d="M-8 0h16 M0 -8v16" transform="translate('+q+')" stroke="#f57917" stroke-width="4"/></svg>';
+el('info').innerHTML='<strong>'+seen.length+' / 180 examined</strong><strong>'+(5-miss.length)*20+'% recall@5</strong><strong>'+miss.length+' missed</strong>';
+el('caption').textContent=m===0?'Flat computes all distances.':m<3?'Squares mark the nine centroids. Only points assigned to the selected lists are scored.':'Lines connect graph expansions in time order across layers. They need not be graph edges. Examined counts unique rows including discovered neighbors.';
+}
+el('q').onchange=el('m').onchange=render;render();
+</script></html>

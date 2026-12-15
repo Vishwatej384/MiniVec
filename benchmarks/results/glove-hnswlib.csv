@@ -1,0 +1,4 @@
+dataset,index,n,queries,effort,recall10,qps,p50_ms,p95_ms,build_s,peak_rss_MiB
+glove,hnswlib,100000,200,16,0.533,8258.31,0.0636,0.1563,12.361,197.5
+glove,hnswlib,100000,200,48,0.738,7046.03,0.1214,0.2581,12.361,197.5
+glove,hnswlib,100000,200,128,0.8425,3526.32,0.247,0.4616,12.361,197.5

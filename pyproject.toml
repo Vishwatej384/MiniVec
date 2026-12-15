@@ -11,7 +11,7 @@ dependencies=["numpy>=1.26","fastapi>=0.115","uvicorn>=0.30","pydantic>=2.7"]
 [project.optional-dependencies]
 dev=["pytest","pytest-cov","httpx","hypothesis","ruff","mypy"]
 bench=["faiss-cpu","hnswlib","h5py","matplotlib"]
-demo=["pypdf","sentence-transformers"]
+demo=["pypdf","onnxruntime","tokenizers"]
 
 [tool.setuptools.packages.find]
 where=["src"]
