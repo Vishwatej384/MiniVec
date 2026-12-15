@@ -54,3 +54,17 @@ def test_missing(client, method, suffix):
     response = client.request(method, "/collections/unknown" + suffix)
     assert response.status_code == 404
     assert "unknown" in response.json()["detail"]
+
+
+@pytest.mark.parametrize("strategy", ["pre", "post"])
+def test_filter(client, strategy):
+    rows = [
+        {"id": str(i), "vector": [1, i], "metadata": {"odd": i % 2, "group": i // 2}}
+        for i in range(4)
+    ]
+    assert client.post("/collections/x/vectors", json=rows).is_success
+    result = client.post(
+        "/collections/x/search",
+        json={"vector": [1, 0], "where": {"odd": 1, "group": 1}, "strategy": strategy},
+    )
+    assert [r["id"] for r in result.json()] == ["3"]
