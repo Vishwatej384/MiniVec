@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+.venv/
+.data/
+data/
+.coverage
+*.hdf5
+.*_cache/
+.hypothesis/
+build/
+dist/
