@@ -32,3 +32,15 @@ def test_conflict(client):
     row = {"id": "a", "vector": [1, 0]}
     assert client.post("/collections/x/vectors", json=[row, row]).status_code == 409
     assert client.get("/collections/x/stats").json()["count"] == 0
+
+
+@pytest.mark.parametrize(
+    "params", [{"k": 0}, {"k": 10001}, {"effort": 0}, {"effort": 100001}]
+)
+def test_limits(client, params):
+    assert (
+        client.post(
+            "/collections/x/search", json={"vector": [1, 0], **params}
+        ).status_code
+        == 422
+    )
