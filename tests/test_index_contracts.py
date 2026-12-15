@@ -45,3 +45,8 @@ def test_all_lists(metric):
     actual = IVF(x, metric, nlist=6).search(q, 7, 6)
     np.testing.assert_array_equal(exact[0], actual[0])
     np.testing.assert_allclose(exact[1], actual[1], atol=1e-6)
+
+
+def test_seeded_layers():
+    x = np.random.default_rng(7).normal(size=(64, 4))
+    assert HNSW(x, seed=12).layers == HNSW(x, seed=12).layers
