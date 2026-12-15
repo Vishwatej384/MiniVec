@@ -109,3 +109,8 @@ def test_bad_effort(db, tmp_path):
     for value in (-1, 0, False, 2.5):
         with pytest.raises(ValueError):
             db.call("x", "search", [1, 0], effort=value)
+
+
+def test_filter_shape(db, tmp_path):
+    with pytest.raises(TypeError):
+        db.call("x", "search", [1, 0], where=["name"])

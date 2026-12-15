@@ -156,6 +156,8 @@ class Collection:
         effort: int | None = None,
     ) -> list[dict]:
         """Return nearest rows in ascending distance order."""
+        if where is not None and not isinstance(where, dict):
+            raise TypeError("filter must be an object")
         q = self._vector(vector)
         if type(k) is not int or k < 1 or strategy not in ("pre", "post"):
             raise ValueError("invalid search")
