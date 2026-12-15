@@ -86,3 +86,9 @@ def test_dimension(db, tmp_path):
     for dimension in (0, -1, 65537, True, 1.5):
         with pytest.raises(ValueError):
             db.create("bad", dimension)
+
+
+def test_id_type(db, tmp_path):
+    for value in (None, 1, [], False, ""):
+        with pytest.raises(ValueError):
+            db.call("x", "put", [{"id": value, "vector": [1, 0]}])

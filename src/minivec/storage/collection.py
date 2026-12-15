@@ -78,6 +78,8 @@ class Collection:
         seen = set()
         for r in records:
             i = r["id"]
+            if not isinstance(i, str) or not i:
+                raise ValueError("expected nonempty string ID")
             exists = i in self.rows and i not in self.deleted
             if not i or i in seen or (exists and not update):
                 raise Conflict(i)
