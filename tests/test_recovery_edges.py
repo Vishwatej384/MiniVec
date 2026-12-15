@@ -45,3 +45,10 @@ def test_disk_error(tmp_path, monkeypatch):
     with pytest.raises(OSError, match="restart"):
         db.call("x", "put", [row])
     assert Engine(tmp_path).call("x", "stats")["count"] == 0
+
+
+def test_staging(tmp_path):
+    folder = tmp_path / ".new-orphan"
+    folder.mkdir()
+    (folder / "snapshot").write_bytes(b"unfinished")
+    assert Engine(tmp_path).names() == []
