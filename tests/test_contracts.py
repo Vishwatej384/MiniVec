@@ -74,3 +74,9 @@ def test_missing_update(db, tmp_path):
     with pytest.raises(KeyError):
         db.call("x", "put", [{"id": "a", "vector": [1, 0]}], update=True)
     assert db.call("x", "stats")["sequence"] == 0
+
+
+def test_dispatch(db, tmp_path):
+    with pytest.raises(ValueError):
+        db.call("x", "_commit", [], [])
+    assert db.call("x", "stats")["sequence"] == 0
