@@ -50,3 +50,10 @@ def test_all_lists(metric):
 def test_seeded_layers():
     x = np.random.default_rng(7).normal(size=(64, 4))
     assert HNSW(x, seed=12).layers == HNSW(x, seed=12).layers
+
+
+@pytest.mark.parametrize("cls", [Flat, IVF, HNSW])
+def test_small_dataset(cls):
+    ids, scores = cls([[1, 0], [2, 0]]).search([0, 0], 20)
+    assert ids.tolist() == [0, 1]
+    assert scores.tolist() == [1, 4]
