@@ -80,3 +80,9 @@ def test_dispatch(db, tmp_path):
     with pytest.raises(ValueError):
         db.call("x", "_commit", [], [])
     assert db.call("x", "stats")["sequence"] == 0
+
+
+def test_dimension(db, tmp_path):
+    for dimension in (0, -1, 65537, True, 1.5):
+        with pytest.raises(ValueError):
+            db.create("bad", dimension)

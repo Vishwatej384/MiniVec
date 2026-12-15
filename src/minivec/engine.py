@@ -32,7 +32,8 @@ class Engine:
         """Create a durable named collection."""
         if (
             not re.fullmatch("[a-zA-Z0-9_-]{1,64}", name)
-            or dim < 1
+            or type(dim) is not int
+            or not 1 <= dim <= 65536
             or metric not in ("cosine", "dot", "l2")
             or index not in ("flat", "ivf", "hnsw")
         ):
