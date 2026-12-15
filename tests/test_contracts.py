@@ -15,3 +15,10 @@ def db(tmp_path):
 def test_catalog(db, tmp_path):
     db.create("a", 1)
     assert Engine(tmp_path).names() == ["a", "x"]
+
+
+def test_drop_recreate(db, tmp_path):
+    db.call("x", "put", [{"id": "old", "vector": [1, 0]}])
+    db.call("x", "drop")
+    db.create("x", 3)
+    assert Engine(tmp_path).call("x", "stats")["count"] == 0
