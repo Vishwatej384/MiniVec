@@ -51,3 +51,11 @@ def test_reinsert(db, tmp_path):
     fresh = Engine(tmp_path)
     assert fresh.call("x", "stats")["tombstones"] == 0
     assert fresh.call("x", "get", "a")["vector"] == [0, 1]
+
+
+def test_isolation(db, tmp_path):
+    db.create("other", 2)
+    for name in db.names():
+        db.call(name, "put", [{"id": "same", "vector": [1, 2]}])
+    db.call("x", "delete", "same")
+    assert db.call("other", "get", "same")["vector"] == [1, 2]
