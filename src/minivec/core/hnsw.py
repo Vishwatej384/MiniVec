@@ -8,7 +8,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from .base_index import Index
-from .distance import distances, prepare
+from .distance import distances
 from .topk import topk
 
 
@@ -84,7 +84,7 @@ class HNSW(Index):
 
     def insert(self, x: ArrayLike) -> None:
         """Append a prepared row and update graph links."""
-        self.x = np.vstack((self.x, prepare(x, self.metric)))
+        self.x = np.vstack((self.x, self._query(x)))
         self._link(len(self.x) - 1)
 
     def search(
