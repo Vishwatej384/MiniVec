@@ -68,3 +68,9 @@ def test_nested_copy(db, tmp_path):
     hit = db.call("x", "search", [1, 0])[0]
     hit["metadata"]["tags"].append("red")
     assert db.call("x", "get", "a")["metadata"]["tags"] == ["blue"]
+
+
+def test_missing_update(db, tmp_path):
+    with pytest.raises(KeyError):
+        db.call("x", "put", [{"id": "a", "vector": [1, 0]}], update=True)
+    assert db.call("x", "stats")["sequence"] == 0
