@@ -15,3 +15,9 @@ def test_invalid_matrix(rows):
 def test_wrong_width(cls):
     with pytest.raises(ValueError, match="dimension"):
         cls([[1, 2]]).search([1], 1)
+
+
+@pytest.mark.parametrize("options", [{"nlist": 0}, {"nprobe": -1}])
+def test_invalid_lists(options):
+    with pytest.raises(ValueError):
+        IVF([[1, 2]], **options)

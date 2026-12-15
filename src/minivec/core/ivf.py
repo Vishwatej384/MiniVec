@@ -14,6 +14,8 @@ class IVF(Index):
         self, x: ArrayLike, metric: str = "l2", nlist: int = 128, nprobe: int = 8
     ) -> None:
         super().__init__(x, metric)
+        if min(nlist, nprobe, len(self.x)) < 1:
+            raise ValueError("IVF needs positive list counts and nonempty data")
         self.nprobe = nprobe
         self.centers = train(self.x, min(nlist, len(self.x)))
         labels = assign(self.x, self.centers)
