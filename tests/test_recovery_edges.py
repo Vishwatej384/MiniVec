@@ -52,3 +52,14 @@ def test_staging(tmp_path):
     folder.mkdir()
     (folder / "snapshot").write_bytes(b"unfinished")
     assert Engine(tmp_path).names() == []
+
+
+@pytest.mark.parametrize("index", ["ivf", "hnsw"])
+def test_stale_graph(tmp_path, index):
+    db = Engine(tmp_path)
+    db.create("x", 1, "l2", index)
+    db.call("x", "put", [{"id": "a", "vector": [1]}])
+    db.call("x", "search", [1])
+    db.call("x", "compact")
+    db.call("x", "put", [{"id": "b", "vector": [9]}])
+    assert Engine(tmp_path).call("x", "search", [9], 1)[0]["id"] == "b"
