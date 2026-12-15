@@ -103,3 +103,9 @@ def test_bad_k(db, tmp_path):
     for value in (-1, 0, True, 1.5):
         with pytest.raises(ValueError):
             db.call("x", "search", [1, 0], value)
+
+
+def test_bad_effort(db, tmp_path):
+    for value in (-1, 0, False, 2.5):
+        with pytest.raises(ValueError):
+            db.call("x", "search", [1, 0], effort=value)
