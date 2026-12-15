@@ -82,3 +82,14 @@ def test_null(client):
         "/collections/x/search", json={"vector": [1, 0], "where": {"key": None}}
     ).json()
     assert [r["id"] for r in results] == ["b"]
+
+
+def test_dot(client):
+    client.post("/collections", json={"name": "dot", "dim": 1, "metric": "dot"})
+    client.post("/collections/dot/vectors", json={"id": "a", "vector": [4]})
+    assert (
+        client.post("/collections/dot/search", json={"vector": [3]}).json()[0][
+            "distance"
+        ]
+        == -12
+    )
