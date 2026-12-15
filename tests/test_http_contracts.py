@@ -68,3 +68,17 @@ def test_filter(client, strategy):
         json={"vector": [1, 0], "where": {"odd": 1, "group": 1}, "strategy": strategy},
     )
     assert [r["id"] for r in result.json()] == ["3"]
+
+
+def test_null(client):
+    client.post(
+        "/collections/x/vectors",
+        json=[
+            {"id": "a", "vector": [1, 0]},
+            {"id": "b", "vector": [0, 1], "metadata": {"key": None}},
+        ],
+    )
+    results = client.post(
+        "/collections/x/search", json={"vector": [1, 0], "where": {"key": None}}
+    ).json()
+    assert [r["id"] for r in results] == ["b"]
