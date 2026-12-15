@@ -7,7 +7,7 @@ from minivec.errors import Conflict, Missing
 def test_atomic(tmp_path):
     e = Engine(tmp_path)
     e.create("x", 1)
-    r = dict(id="a", vector=[1])
+    r = {"id": "a", "vector": [1]}
     with pytest.raises(Conflict):
         e.call("x", "put", [r, r])
     assert e.call("x", "search", [1]) == []

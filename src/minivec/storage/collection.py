@@ -16,7 +16,7 @@ from ..core.hnsw import HNSW
 from ..core.ivf import IVF
 from ..errors import Conflict, Corruption, Missing
 from ..filtering.metadata import matches
-from . import checkpoint, tombstones, wal
+from . import checkpoint, index_state, tombstones, wal
 from .format import decode
 
 
@@ -31,6 +31,7 @@ class Collection:
         if config is not None:
             checkpoint.save(root, config, 0, {})
         self.config, self.seq, self.rows = decode(root / "snapshot")
+        self.saved = self.config.pop("geometry", {})
         self.log.touch(exist_ok=True)
         for event in wal.replay(self.log):
             if event["seq"] > self.seq:
@@ -40,6 +41,7 @@ class Collection:
         if event["seq"] != self.seq + 1:
             raise Corruption("sequence gap")
         self.seq += 1
+        self.saved = {}
         self.cache = None
         self.deleted.update(event["delete"])
         for row in event["put"]:
@@ -49,7 +51,7 @@ class Collection:
     def _commit(self, put, delete):
         if self.failed:
             raise OSError("restart after storage error")
-        event = dict(seq=self.seq + 1, put=put, delete=delete)
+        event = {"seq": self.seq + 1, "put": put, "delete": delete}
         try:
             wal.append(self.log, event)
             self._apply(event)
@@ -83,11 +85,11 @@ class Collection:
                 raise Missing(i)
             seen.add(i)
             batch.append(
-                dict(
-                    id=i,
-                    vector=self._vector(r["vector"]),
-                    metadata=deepcopy(r.get("metadata", {})),
-                )
+                {
+                    "id": i,
+                    "vector": self._vector(r["vector"]),
+                    "metadata": deepcopy(r.get("metadata", {})),
+                }
             )
         if not batch:
             raise ValueError("empty batch")
@@ -110,7 +112,10 @@ class Collection:
         """Remove tombstones and checkpoint live rows."""
         self.rows = tombstones.live(self.rows, self.deleted)
         self.deleted.clear()
-        checkpoint.save(self.root, self.config, self.seq, self.rows)
+        geometry = index_state.dump(self.cache[1]) if self.cache else self.saved
+        checkpoint.save(
+            self.root, dict(**self.config, geometry=geometry), self.seq, self.rows
+        )
         return self.stats()
 
     def stats(self) -> dict:
@@ -127,10 +132,15 @@ class Collection:
             if self.cache is None:
                 ids = list(tombstones.live(self.rows, self.deleted))
                 cls = {"flat": Flat, "ivf": IVF, "hnsw": HNSW}[self.config["index"]]
-                self.cache = (
-                    ids,
-                    cls([self.rows[i]["vector"] for i in ids], self.config["metric"]),
+                vectors = [self.rows[i]["vector"] for i in ids]
+                metric = self.config["metric"]
+                idx = (
+                    index_state.restore(self.saved, vectors, metric)
+                    if self.saved
+                    else cls(vectors, metric)
                 )
+                self.cache = (ids, idx)
+                self.saved = {}
             return self.cache
 
     def search(
@@ -160,11 +170,11 @@ class Collection:
         else:
             hits, d = idx.search(q, k * 4 if where else k, effort)
         return [
-            dict(
-                id=ids[j],
-                distance=float(v),
-                metadata=deepcopy(self.rows[ids[j]]["metadata"]),
-            )
+            {
+                "id": ids[j],
+                "distance": float(v),
+                "metadata": deepcopy(self.rows[ids[j]]["metadata"]),
+            }
             for j, v in zip(hits, d)
             if allowed(ids[j])
         ][:k]

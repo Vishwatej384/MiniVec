@@ -60,18 +60,18 @@ class HNSW(Index):
         level = int(self.rng.exponential() / np.log(self.M))
         start = self.entry
         q = self.x[i]
-        for l in reversed(range(len(self.layers))):
-            graph = self.layers[l]
-            if l > level:
-                start = self._walk(q, start, l, 1)[0]
+        for layer_id in reversed(range(len(self.layers))):
+            graph = self.layers[layer_id]
+            if layer_id > level:
+                start = self._walk(q, start, layer_id, 1)[0]
                 continue
-            neighbors = self._walk(q, start, l, self.build_effort)[: self.M]
+            neighbors = self._walk(q, start, layer_id, self.build_effort)[: self.M]
             graph[i] = neighbors
             start = neighbors[0]
             for j in neighbors:
                 edges = graph[j]
                 edges.append(i)
-                limit = self.M if l else 2 * self.M
+                limit = self.M if layer_id else 2 * self.M
                 if len(edges) > limit:
                     d = distances(self.x[edges], self.x[j], self.metric)
                     graph[j] = [edges[t] for t in topk(d, limit)]
@@ -91,8 +91,8 @@ class HNSW(Index):
         """Return nearest rows in ascending distance order."""
         q = prepare(q, self.metric)
         start = self.entry
-        for l in range(len(self.layers) - 1, 0, -1):
-            start = self._walk(q, start, l, 1)[0]
+        for layer_id in range(len(self.layers) - 1, 0, -1):
+            start = self._walk(q, start, layer_id, 1)[0]
         return self.rank(
             q, k, np.array(self._walk(q, start, 0, max(k, effort or self.ef)))
         )

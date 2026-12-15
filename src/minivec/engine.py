@@ -42,7 +42,7 @@ class Engine:
             if path.exists():
                 raise Conflict(name)
             tmp = Path(tempfile.mkdtemp(dir=self.root, prefix=".new-"))
-            Collection(tmp, dict(dim=dim, metric=metric, index=index))
+            Collection(tmp, {"dim": dim, "metric": metric, "index": index})
             tmp.rename(path)
             sync_dir(self.root)
             self.collections[name] = Collection(path)

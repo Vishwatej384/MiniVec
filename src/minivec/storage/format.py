@@ -53,5 +53,5 @@ def decode(path: Path) -> tuple[dict, int, dict]:
             shape=(len(items), config["dim"]),
         )
         for (i, m), v in zip(items, x):
-            rows[i] = dict(id=i, metadata=m, vector=v.tolist())
+            rows[i] = {"id": i, "metadata": m, "vector": v.tolist()}
     return config, seq, rows

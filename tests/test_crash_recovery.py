@@ -44,5 +44,5 @@ e.call('x','put',[dict(id='second',vector=[2])])
     e = Engine(tmp_path)
     assert e.call("x", "get", "safe")["vector"] == [1]
     assert e.call("x", "stats")["count"] == 1 + (stage == "synced")
-    e.call("x", "put", [dict(id="third", vector=[3])])
+    e.call("x", "put", [{"id": "third", "vector": [3]}])
     assert Engine(tmp_path).call("x", "get", "third")["vector"] == [3]

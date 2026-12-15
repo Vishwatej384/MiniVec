@@ -17,9 +17,11 @@ def chunks(path):
     for page, text in enumerate(pages, 1):
         words = text.split()
         for start in range(0, len(words), 80):
-            yield dict(
-                file=path.name, page=page, text=" ".join(words[start : start + 100])
-            )
+            yield {
+                "file": path.name,
+                "page": page,
+                "text": " ".join(words[start : start + 100]),
+            }
             if start + 100 >= len(words):
                 break
 
@@ -43,7 +45,7 @@ def main():
             "docs",
             "put",
             [
-                dict(id=str(i), metadata=d, vector=vectors[i])
+                {"id": str(i), "metadata": d, "vector": vectors[i]}
                 for i, d in enumerate(docs)
             ],
         )
