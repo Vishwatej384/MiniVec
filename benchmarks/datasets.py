@@ -16,6 +16,8 @@ def load(name, root, n, count):
         urlretrieve("https://ann-benchmarks.com/" + file, str(path) + ".part")
         Path(str(path) + ".part").replace(path)
     with h5py.File(path) as f:
+        if n > len(f["train"]) or count > len(f["test"]):
+            raise ValueError("requested sample exceeds available dataset")
         return (
             f["train"][:n].astype("f"),
             f["test"][:count].astype("f"),
