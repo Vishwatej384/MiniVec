@@ -32,3 +32,13 @@ def test_batch_rollback(db, tmp_path):
             [{"id": "first", "vector": [1, 0]}, {"id": "last", "vector": [0, 0]}],
         )
     assert Engine(tmp_path).call("x", "stats")["sequence"] == 0
+
+
+def test_replace_replay(db, tmp_path):
+    db.call("x", "put", [{"id": "a", "vector": [1, 0], "metadata": {"old": 1}}])
+    db.call("x", "put", [{"id": "a", "vector": [0, 1]}], update=True)
+    assert Engine(tmp_path).call("x", "get", "a") == {
+        "id": "a",
+        "vector": [0, 1],
+        "metadata": {},
+    }
