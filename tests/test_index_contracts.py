@@ -65,3 +65,9 @@ def test_ownership(cls):
     idx = cls(x)
     x.fill(0)
     assert idx.search([0, 1, 0], 1)[0].tolist() == [1]
+
+
+def test_identical():
+    ids, scores = IVF(np.ones((20, 5)), nlist=4).search(np.ones(5), 8, 4)
+    assert len(set(ids)) == 8
+    assert not scores.any()
