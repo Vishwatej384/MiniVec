@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from minivec.core.flat import Flat
@@ -34,3 +35,13 @@ def test_insert_atomic():
     with pytest.raises(ValueError):
         idx.insert([[3, 4], [4, 5]])
     assert len(idx.x) == 1
+
+
+@pytest.mark.parametrize("metric", ["l2", "dot", "cosine"])
+def test_all_lists(metric):
+    x = np.random.default_rng(8).normal(size=(100, 6))
+    q = x[5]
+    exact = Flat(x, metric).search(q, 7)
+    actual = IVF(x, metric, nlist=6).search(q, 7, 6)
+    np.testing.assert_array_equal(exact[0], actual[0])
+    np.testing.assert_allclose(exact[1], actual[1], atol=1e-6)
