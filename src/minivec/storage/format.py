@@ -34,7 +34,7 @@ def decode(path: Path) -> tuple[dict, int, dict]:
         if len(header) != HEADER.size:
             raise Corruption("short header")
         magic, n, crc = HEADER.unpack(header)
-        if magic != b"MV01" or n > path.stat().st_size:
+        if magic != b"MV01" or n > path.stat().st_size - HEADER.size:
             raise Corruption("bad header")
         meta = f.read(n)
         check = zlib.crc32(meta)
