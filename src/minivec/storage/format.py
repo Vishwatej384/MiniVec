@@ -43,6 +43,8 @@ def decode(path: Path) -> tuple[dict, int, dict]:
         if check != crc:
             raise Corruption("bad snapshot checksum")
     config, seq, items = json.loads(meta)
+    if path.stat().st_size != HEADER.size + n + 4 * len(items) * config["dim"]:
+        raise Corruption("wrong vector block length")
     rows = {}
     if items:
         x = np.memmap(
