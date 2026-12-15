@@ -12,7 +12,7 @@ On 100,000 SIFT vectors, probing 16 IVF lists returned **99.2% Recall@10** at **
 
 ## Run locally
 
-Use Linux or WSL, Python 3.11+ and Make. Python 3.12 is tested in CI.
+Use Linux or WSL, Python 3.11+ and Make. Python 3.11 and 3.12 are tested in CI.
 
 ```bash
 git clone https://github.com/Vishwatej384/MiniVec.git
