@@ -97,3 +97,9 @@ def test_id_type(db, tmp_path):
 def test_metadata_object(db, tmp_path):
     with pytest.raises(TypeError):
         db.call("x", "put", [{"id": "a", "vector": [1, 0], "metadata": ["bad"]}])
+
+
+def test_bad_k(db, tmp_path):
+    for value in (-1, 0, True, 1.5):
+        with pytest.raises(ValueError):
+            db.call("x", "search", [1, 0], value)

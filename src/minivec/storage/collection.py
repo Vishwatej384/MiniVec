@@ -157,7 +157,7 @@ class Collection:
     ) -> list[dict]:
         """Return nearest rows in ascending distance order."""
         q = self._vector(vector)
-        if k < 1 or strategy not in ("pre", "post"):
+        if type(k) is not int or k < 1 or strategy not in ("pre", "post"):
             raise ValueError("invalid search")
         if len(self.rows) == len(self.deleted):
             return []
