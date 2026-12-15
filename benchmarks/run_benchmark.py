@@ -16,6 +16,8 @@ from .datasets import load
 
 
 def run(a):
+    if a.n < 10 or a.queries < 1:
+        raise ValueError("Recall@10 needs at least ten rows and one query")
     x, q, m = load(a.dataset, a.data, a.n, a.queries)
     exact = Flat(x, m)
     truth = [set(exact.search(v, 10)[0]) for v in q]
