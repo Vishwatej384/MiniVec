@@ -60,7 +60,7 @@ Mutations invalidate cached geometry. Batch inserts, warm the index with a query
 
 ## Reproduce the benchmarks
 
-Run `make bench` on Linux with a C++ compiler and about 1 GB for both datasets plus space for dependencies. Each benchmark runs in a separate process. For offline data generation after dependency installation, use `python -m benchmarks.run_benchmark synthetic IVF --n 10000 --queries 100`. Synthetic output is labeled separately. Run `python -m benchmarks.plots` after all real runs to regenerate figures and [tables](benchmarks/results/tables.md).
+Run `make bench` on Linux with a C++ compiler and about 1 GB for both datasets plus space for dependencies. Each benchmark runs in a separate process. For offline data generation after dependency installation, use `python -m benchmarks.run_benchmark synthetic IVF --n 10000 --queries 100`. Synthetic output is labeled separately. Add `--output /tmp/minivec-trial` to any individual benchmark command to preserve the published CSVs when experimenting. Run `python -m benchmarks.plots` after all real runs to regenerate figures and [tables](benchmarks/results/tables.md).
 
 Effort means lists probed for IVF and search width for the graphs. Zero marks exact indexes. Peak memory is process RSS including ground truth and input. The tables below record the published run.
 

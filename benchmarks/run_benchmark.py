@@ -31,7 +31,7 @@ def run(a):
     efforts = {"Flat": [0], "IVF": [1, 4, 16, 64], "FAISS": [0]}.get(
         a.index, [16, 48, 128]
     )
-    root = Path("benchmarks/results")
+    root = Path(a.output)
     root.mkdir(exist_ok=True)
     with (root / f"{a.dataset}-{a.index}.csv").open("w") as f:
         w = csv.writer(f)
@@ -83,4 +83,9 @@ if __name__ == "__main__":
     p.add_argument("--n", type=int, default=100000)
     p.add_argument("--queries", type=int, default=200)
     p.add_argument("--data", default=".data")
+    p.add_argument(
+        "--output",
+        default="benchmarks/results",
+        help="Directory for this run’s CSV files",
+    )
     run(p.parse_args())
