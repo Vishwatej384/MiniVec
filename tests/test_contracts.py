@@ -42,3 +42,12 @@ def test_replace_replay(db, tmp_path):
         "vector": [0, 1],
         "metadata": {},
     }
+
+
+def test_reinsert(db, tmp_path):
+    db.call("x", "put", [{"id": "a", "vector": [1, 0]}])
+    db.call("x", "delete", "a")
+    db.call("x", "put", [{"id": "a", "vector": [0, 1]}])
+    fresh = Engine(tmp_path)
+    assert fresh.call("x", "stats")["tombstones"] == 0
+    assert fresh.call("x", "get", "a")["vector"] == [0, 1]
