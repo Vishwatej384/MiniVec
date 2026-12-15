@@ -23,6 +23,8 @@ class HNSW(Index):
         seed: int = 42,
     ) -> None:
         super().__init__(x, metric)
+        if min(ef_construction, ef_search, len(self.x)) < 1:
+            raise ValueError("HNSW needs positive widths and nonempty data")
         if M < 2:
             raise ValueError("M must be at least 2")
         self.M = M

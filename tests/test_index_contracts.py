@@ -21,3 +21,9 @@ def test_wrong_width(cls):
 def test_invalid_lists(options):
     with pytest.raises(ValueError):
         IVF([[1, 2]], **options)
+
+
+def test_invalid_graph():
+    for options in ({"M": 1}, {"ef_search": 0}, {"ef_construction": 0}):
+        with pytest.raises(ValueError):
+            HNSW([[1, 2]], **options)
