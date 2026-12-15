@@ -15,6 +15,12 @@ class Index(ABC):
         if self.x.ndim != 2 or not self.x.shape[1]:
             raise ValueError("expected a matrix with positive dimension")
 
+    def _query(self, q: ArrayLike) -> NDArray:
+        vector = prepare(q, self.metric)
+        if vector.shape != (self.x.shape[1],):
+            raise ValueError("query dimension mismatch")
+        return vector
+
     def rank(
         self, q: NDArray, k: int, ids: NDArray | None = None
     ) -> tuple[NDArray, NDArray]:

@@ -89,7 +89,7 @@ class HNSW(Index):
         self, q: ArrayLike, k: int, effort: int | None = None
     ) -> tuple[NDArray, NDArray]:
         """Return nearest rows in ascending distance order."""
-        q = prepare(q, self.metric)
+        q = self._query(q)
         start = self.entry
         for layer_id in range(len(self.layers) - 1, 0, -1):
             start = self._walk(q, start, layer_id, 1)[0]

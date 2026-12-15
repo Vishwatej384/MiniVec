@@ -4,7 +4,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from .base_index import Index
-from .distance import distances, prepare
+from .distance import distances
 from .kmeans import assign, train
 from .topk import topk
 
@@ -23,7 +23,7 @@ class IVF(Index):
         self, q: ArrayLike, k: int, effort: int | None = None
     ) -> tuple[NDArray, NDArray]:
         """Return nearest rows in ascending distance order."""
-        q = prepare(q, self.metric)
+        q = self._query(q)
         d = distances(self.centers, q, "dot" if self.metric == "dot" else "l2")
         ids = np.concatenate([self.lists[i] for i in topk(d, effort or self.nprobe)])
         return self.rank(q, k, ids)
