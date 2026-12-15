@@ -22,3 +22,13 @@ def test_drop_recreate(db, tmp_path):
     db.call("x", "drop")
     db.create("x", 3)
     assert Engine(tmp_path).call("x", "stats")["count"] == 0
+
+
+def test_batch_rollback(db, tmp_path):
+    with pytest.raises(ValueError):
+        db.call(
+            "x",
+            "put",
+            [{"id": "first", "vector": [1, 0]}, {"id": "last", "vector": [0, 0]}],
+        )
+    assert Engine(tmp_path).call("x", "stats")["sequence"] == 0
