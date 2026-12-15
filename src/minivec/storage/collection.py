@@ -85,6 +85,8 @@ class Collection:
                 raise Conflict(i)
             if update and not exists:
                 raise Missing(i)
+            if not isinstance(r.get("metadata", {}), dict):
+                raise TypeError("metadata must be an object")
             seen.add(i)
             batch.append(
                 {
