@@ -57,3 +57,11 @@ def test_small_dataset(cls):
     ids, scores = cls([[1, 0], [2, 0]]).search([0, 0], 20)
     assert ids.tolist() == [0, 1]
     assert scores.tolist() == [1, 4]
+
+
+@pytest.mark.parametrize("cls", [Flat, IVF, HNSW])
+def test_ownership(cls):
+    x = np.eye(3, dtype="f")
+    idx = cls(x)
+    x.fill(0)
+    assert idx.search([0, 1, 0], 1)[0].tolist() == [1]
