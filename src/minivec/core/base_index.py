@@ -12,6 +12,8 @@ class Index(ABC):
     def __init__(self, x: ArrayLike, metric: str = "l2") -> None:
         self.metric = metric
         self.x = prepare(x, metric).copy()
+        if self.x.ndim != 2 or not self.x.shape[1]:
+            raise ValueError("expected a matrix with positive dimension")
 
     def rank(
         self, q: NDArray, k: int, ids: NDArray | None = None
